@@ -1,0 +1,63 @@
+import {run_json} from '../_build/host/engine.mjs'
+import {readFileSync,readdirSync} from 'node:fs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+const call = request => JSON.parse(run_json(JSON.stringify(request)))
+function solve(input,options={}){
+ const r=call({input,...options})
+ assert.equal(r.ok,true,JSON.stringify(r))
+ assert.equal(call({input,audit:r.result}).ok,true,JSON.stringify(r))
+ return r.result
+}
+let seed=71397
+function rand(k){
+ seed=(Math.imul(1664525,seed)+1013904223)>>>0
+ return Math.floor(seed/4294967296*k)
+}
+for(const path of readdirSync('examples').filter(n=>n.endsWith('.json'))){
+ test(path,()=>{
+  const {input}=JSON.parse(readFileSync('examples/'+path))
+  const p=solve(input)
+  assert.deepEqual(solve(input),p)
+  assert.equal(call({input,audit:{...p,cost:p.cost+1}}).ok,false)
+  check(input,p)
+ })
+}
+function check(l,p){
+ let paid=-1,fee=Infinity
+ const ids=l.accounts.map(a=>a.id)
+ const left=l.accounts.map(a=>a.balance)
+ const due=left.reduce((sum,b)=>sum+Math.max(0,b),0)
+ function walk(i,cost){
+  if(i===l.lanes.length){
+   if(left.some((b,j)=>b<Math.min(0,l.accounts[j].balance)||b>Math.max(0,l.accounts[j].balance)))return
+   const flow=due-left.reduce((sum,v)=>sum+Math.max(0,v),0)
+   if(flow>paid||flow===paid&&cost<fee){paid=flow;fee=cost}
+   return
+  }
+  const e=l.lanes[i],a=ids.indexOf(e.src),b=ids.indexOf(e.dst)
+  for(let n=0;n<=e.limit;n++){
+   left[a]+=n; left[b]-=n
+   walk(i+1,cost+n*e.fee)
+   left[a]-=n; left[b]+=n
+  }
+ }
+ walk(0,0)
+ assert.deepEqual([p.paid,p.cost,p.cut_capacity],[paid,fee,paid],JSON.stringify(l))
+}
+test('400 fixed-seed networks vs exhaustive lane enumeration',()=>{
+ for(let i=0;i<400;i++){
+  const x=rand(4),y=rand(4)
+  const accounts=[-x,-y,x,y].map((balance,j)=>({balance,id:String(j)}))
+  const lanes=Array.from({length:1+rand(7)},(_,j)=>{
+    const a=rand(4)
+    return {id:'lane'+j,src:String(a),dst:String((a+1+rand(3))%4),limit:rand(3),fee:rand(5)}
+  })
+  const l={accounts,lanes}
+  check(l,solve(l))
+ }
+})
+test('invalid inputs',()=>{
+ const {input}=JSON.parse(readFileSync('examples/blocked.json'))
+ for(const patch of [{accounts:input.accounts.slice(1)},{lanes:[...input.lanes,...input.lanes]},{lanes:[{...input.lanes[0],fee:-1}]}])assert.equal(call({input:{...input,...patch}}).ok,false)
+})
