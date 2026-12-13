@@ -1,0 +1,77 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "forey217/moonnetting"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn audit(Ledger, Settlement) -> Unit raise InputError
+
+pub fn run_json(String) -> String
+
+pub fn settle(Ledger) -> Settlement raise InputError
+
+// Errors
+pub suberror InputError {
+  Bad(String)
+}
+
+// Types and methods
+pub(all) struct Account {
+  id : String
+  balance : Int
+} derive(Eq, ToJson, @json.FromJson)
+pub fn Account::equal(Self, Self) -> Bool
+pub fn Account::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Account::not_equal(Self, Self) -> Bool
+pub fn Account::to_json(Self) -> Json
+
+pub(all) struct Lane {
+  id : String
+  src : String
+  dst : String
+  limit : Int
+  fee : Int
+} derive(Eq, ToJson, @json.FromJson)
+pub fn Lane::equal(Self, Self) -> Bool
+pub fn Lane::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Lane::not_equal(Self, Self) -> Bool
+pub fn Lane::to_json(Self) -> Json
+
+pub(all) struct Ledger {
+  accounts : Array[Account]
+  lanes : Array[Lane]
+} derive(Eq, ToJson, @json.FromJson)
+pub fn Ledger::equal(Self, Self) -> Bool
+pub fn Ledger::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Ledger::not_equal(Self, Self) -> Bool
+pub fn Ledger::to_json(Self) -> Json
+pub fn Ledger::validate(Self) -> Unit raise InputError
+
+pub(all) struct Settlement {
+  transfers : Array[Transfer]
+  remaining : Array[Account]
+  paid : Int
+  due : Int
+  cost : Int
+  reachable : Array[String]
+  cut_capacity : Int
+} derive(Eq, ToJson, @json.FromJson)
+pub fn Settlement::equal(Self, Self) -> Bool
+pub fn Settlement::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Settlement::not_equal(Self, Self) -> Bool
+pub fn Settlement::to_json(Self) -> Json
+
+pub(all) struct Transfer {
+  lane : String
+  amount : Int
+} derive(Eq, ToJson, @json.FromJson)
+pub fn Transfer::equal(Self, Self) -> Bool
+pub fn Transfer::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Transfer::not_equal(Self, Self) -> Bool
+pub fn Transfer::to_json(Self) -> Json
+
+// Type aliases
+
+// Traits
