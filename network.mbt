@@ -132,7 +132,7 @@ fn Net::augment(self : Net) -> Bool raise InputError {
 }
 
 ///|
-fn Net::result(self : Net, l : Ledger) -> Settlement {
+fn Net::result(self : Net, l : Ledger) -> Settlement raise InputError {
   let transfers : Array[Transfer] = []
   let left = l.accounts.map(a => a.balance)
   let mut cost = 0
@@ -154,6 +154,7 @@ fn Net::result(self : Net, l : Ledger) -> Settlement {
       }
     }
   }
+  guard !reach[self.sink] else { raise Bad("payment can still be increased") }
   let reachable : Array[String] = []
   let remaining : Array[Account] = []
   let mut paid = self.due

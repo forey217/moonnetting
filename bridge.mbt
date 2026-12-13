@@ -5,9 +5,19 @@ fn execute(request : String) -> Json raise {
     fields.get("input") is Some(data) else {
     raise Bad("expected input")
   }
+  guard fields.length() == 1 ||
+    (fields.length() == 2 && fields.contains("audit")) else {
+    raise Bad("unexpected or conflicting option")
+  }
   let input : Ledger = @json.from_json(data)
+  guard data == input.to_json() else {
+    raise Bad("unknown input field or noninteger")
+  }
   if fields.get("audit") is Some(value) {
     let plan : Settlement = @json.from_json(value)
+    guard value == plan.to_json() else {
+      raise Bad("unknown result field or noninteger")
+    }
     audit(input, plan)
     return Json::boolean(true)
   }

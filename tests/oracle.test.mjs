@@ -9,6 +9,19 @@ function solve(input,options={}){
  assert.equal(call({input,audit:r.result}).ok,true,JSON.stringify(r))
  return r.result
 }
+test('reject bad numeric fields, typos and forged results',()=>{
+ const {input}=JSON.parse(readFileSync('examples/parallel.json'))
+ const p=solve(input)
+ assert.equal(call({input,audit:{...p,cost:p.cost+.5}}).ok,false)
+ assert.equal(call({input:{...input,extra:1}}).ok,false)
+ assert.equal(call({input,typo:1}).ok,false)
+ const bad={...p,paid:0,cost:0,transfers:[],remaining:input.accounts,reachable:['A','B'],cut_capacity:0}
+ assert.equal(call({input,audit:bad}).ok,false)
+ const costly={...p,cost:42,transfers:[{lane:'AB1',amount:6}]}
+ assert.equal(call({input,audit:costly}).ok,false)
+ input.lanes[0].fee=1.5
+ assert.equal(call({input}).ok,false)
+})
 let seed=71397
 function rand(k){
  seed=(Math.imul(1664525,seed)+1013904223)>>>0
