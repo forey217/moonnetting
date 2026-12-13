@@ -1,0 +1,41 @@
+{
+  "input": {
+    "accounts": [
+      {
+        "id": "A",
+        "balance": -8
+      },
+      {
+        "id": "B",
+        "balance": 0
+      },
+      {
+        "id": "C",
+        "balance": 8
+      }
+    ],
+    "lanes": [
+      {
+        "id": "AB0",
+        "src": "A",
+        "dst": "B",
+        "limit": 8,
+        "fee": 1
+      },
+      {
+        "id": "BC1",
+        "src": "B",
+        "dst": "C",
+        "limit": 3,
+        "fee": 1
+      },
+      {
+        "id": "AC2",
+        "src": "A",
+        "dst": "C",
+        "limit": 2,
+        "fee": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "input": {
+    "accounts": [
+      {
+        "id": "A",
+        "balance": -5
+      },
+      {
+        "id": "B",
+        "balance": -5
+      },
+      {
+        "id": "C",
+        "balance": 5
+      },
+      {
+        "id": "D",
+        "balance": 5
+      }
+    ],
+    "lanes": [
+      {
+        "id": "AC0",
+        "src": "A",
+        "dst": "C",
+        "limit": 5,
+        "fee": 0
+      },
+      {
+        "id": "AD1",
+        "src": "A",
+        "dst": "D",
+        "limit": 5,
+        "fee": 1
+      },
+      {
+        "id": "BC2",
+        "src": "B",
+        "dst": "C",
+        "limit": 5,
+        "fee": 1
+      },
+      {
+        "id": "BD3",
+        "src": "B",
+        "dst": "D",
+        "limit": 5,
+        "fee": 9
+      }
+    ]
+  }
+}
