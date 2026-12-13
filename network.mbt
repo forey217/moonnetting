@@ -8,6 +8,8 @@ priv struct Edge {
 
 ///|
 priv struct Net {
+  potential : Array[Int32]
+  outgoing : Array[Array[Int32]]
   source : Int32
   sink : Int32
   edges : Array[Edge]
@@ -47,7 +49,19 @@ fn network(l : Ledger) -> Net raise InputError {
       connect(edges, i, sink, a.balance, 0)
     }
   }
-  { source, sink, edges, ids, due, }
+  let outgoing : Array[Array[Int32]] = Array::makei(sink + 1, _ => [])
+  for i, e in edges {
+    outgoing[e.src].push(i)
+  }
+  {
+    source,
+    sink,
+    edges,
+    ids,
+    due,
+    potential: Array::make(sink + 1, 0),
+    outgoing,
+  }
 }
 
 ///|
@@ -62,19 +76,35 @@ fn Net::augment(self : Net) -> Bool raise InputError {
   let dist = Array::make(n, 1000000000)
   let prev = Array::make(n, -1)
   dist[self.source] = 0
-  for j = 1; j < n; j = j + 1 {
-    let mut changed = false
-    for i, e in self.edges {
-      if e.cap > 0 &&
-        dist[e.src] < 1000000000 &&
-        dist[e.src] + e.fee < dist[e.dst] {
-        dist[e.dst] = dist[e.src] + e.fee
-        prev[e.dst] = i
-        changed = true
+  // Non-negative reduced costs allow Dijkstra even on reverse arcs.
+  let done = Array::make(n, false)
+  for j = 0; j < n; j = j + 1 {
+    let mut u = -1
+    for k = 0; k < n; k = k + 1 {
+      if !done[k] && dist[k] < 1000000000 && (u < 0 || dist[k] < dist[u]) {
+        u = k
       }
     }
-    if !changed {
+    if u < 0 {
       break
+    }
+    done[u] = true
+    for i in self.outgoing[u] {
+      let e = self.edges[i]
+      if e.cap == 0 {
+        continue
+      }
+      let weight = e.fee + self.potential[u] - self.potential[e.dst]
+      guard weight >= 0 else { raise Bad("invalid reduced cost") }
+      if dist[u] + weight < dist[e.dst] {
+        dist[e.dst] = dist[u] + weight
+        prev[e.dst] = i
+      }
+    }
+  }
+  for i, d in dist {
+    if done[i] {
+      self.potential[i] += d
     }
   }
   if prev[self.sink] < 0 {
