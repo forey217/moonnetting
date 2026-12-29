@@ -74,3 +74,18 @@ test('invalid inputs',()=>{
  const {input}=JSON.parse(readFileSync('examples/blocked.json'))
  for(const patch of [{accounts:input.accounts.slice(1)},{lanes:[...input.lanes,...input.lanes]},{lanes:[{...input.lanes[0],fee:-1}]}])assert.equal(call({input:{...input,...patch}}).ok,false)
 })
+
+test('a billion per hop stays an exact JSON integer and can be audited', () => {
+ const accounts = [-1000000,0,0,1000000].map((balance,i)=>({id:String(i),balance}))
+ const lanes = [0,1,2].map(i=>({id:'p'+i,src:String(i),dst:String(i+1),limit:1000000,fee:1000}))
+ const input={accounts,lanes}
+ const p=solve(input)
+ assert.equal(p.cost,3000000000)
+ for(const cost of [-1,3000000001,1024000000001,'3000000000']) {
+   assert.equal(call({input,audit:{...p,cost}}).ok,false)
+ }
+ for(const token of ['1e3','1000.0000000000000001','1000,"fee":1','1000,"\\u0066ee":1']){
+   const raw=JSON.stringify({input}).replace('"fee":1000','"fee":'+token)
+   assert.equal(JSON.parse(run_json(raw)).ok,false,token)
+ }
+})

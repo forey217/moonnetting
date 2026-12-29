@@ -1,7 +1,6 @@
 ///|
 fn execute(request : String) -> Json raise {
-  guard request.length() <= 3000000 else { raise Bad("request too large") }
-  guard @json.parse(request) is Object(fields) &&
+  guard parse_request(request) is Object(fields) &&
     fields.get("input") is Some(data) else {
     raise Bad("expected input")
   }

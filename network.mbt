@@ -132,28 +132,38 @@ fn Net::augment(self : Net) -> Bool raise InputError {
 }
 
 ///|
+/// Traverse each reachable adjacency list once, including reverse edges.
+fn Net::reachable(self : Net) -> Array[Bool] {
+  let seen = Array::make(self.sink + 1, false)
+  let queue = [self.source]
+  seen[self.source] = true
+  for k = 0; k < queue.length(); k = k + 1 {
+    for i in self.outgoing[queue[k]] {
+      let e = self.edges[i]
+      if e.cap > 0 && !seen[e.dst] {
+        seen[e.dst] = true
+        queue.push(e.dst)
+      }
+    }
+  }
+  seen
+}
+
+///|
 fn Net::result(self : Net, l : Ledger) -> Settlement raise InputError {
   let transfers : Array[Transfer] = []
   let left = l.accounts.map(a => a.balance)
-  let mut cost = 0
+  let mut cost : Int64 = 0
   for i, lane in l.lanes {
     let amount = self.edges[2 * i + 1].cap
     if amount > 0 {
       transfers.push({ lane: lane.id, amount, })
       left[self.ids[lane.src]] += amount
       left[self.ids[lane.dst]] -= amount
-      cost += lane.fee * amount
+      cost += lane.fee.to_int64() * amount.to_int64()
     }
   }
-  let reach = Array::make(self.sink + 1, false)
-  reach[self.source] = true
-  for i = 0; i <= self.sink; i = i + 1 {
-    for e in self.edges {
-      if e.cap > 0 && reach[e.src] {
-        reach[e.dst] = true
-      }
-    }
-  }
+  let reach = self.reachable()
   guard !reach[self.sink] else { raise Bad("payment can still be increased") }
   let reachable : Array[String] = []
   let remaining : Array[Account] = []
@@ -177,10 +187,12 @@ fn Net::result(self : Net, l : Ledger) -> Settlement raise InputError {
       cut_capacity += e.cap + self.edges[i + 1].cap
     }
   }
+  guard paid == cut_capacity else { raise Bad("flow and cut disagree") }
   { transfers, remaining, paid, due: self.due, cost, reachable, cut_capacity, }
 }
 
 ///|
+/// Maximize paid units and then minimize total per-unit routing fees.
 pub fn settle(l : Ledger) -> Settlement raise InputError {
   let net = network(l)
   let mut steps = 0

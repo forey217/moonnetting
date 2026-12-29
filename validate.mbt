@@ -32,7 +32,6 @@ pub fn Ledger::validate(self : Ledger) -> Unit raise InputError {
     balance += a.balance
   }
   guard balance == 0 else { raise Bad("ledger does not balance") }
-  let mut max_cost = 0
   for l in self.lanes {
     guard ids.contains(l.src) && ids.contains(l.dst) && l.src != l.dst else {
       raise Bad("invalid lane endpoints " + l.id)
@@ -40,9 +39,5 @@ pub fn Ledger::validate(self : Ledger) -> Unit raise InputError {
     guard l.limit >= 0 && l.limit <= 1000000 && l.fee >= 0 && l.fee <= 1000 else {
       raise Bad("bad lane fee or limit " + l.id)
     }
-    guard l.limit * l.fee <= 2000000000 - max_cost else {
-      raise Bad("combined fee bound overflows")
-    }
-    max_cost += l.limit * l.fee
   }
 }

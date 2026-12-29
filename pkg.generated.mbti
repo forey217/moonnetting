@@ -52,13 +52,13 @@ pub fn Ledger::not_equal(Self, Self) -> Bool
 pub fn Ledger::to_json(Self) -> @json.Json
 pub fn Ledger::validate(Self) -> Unit raise InputError
 
-#derive(Eq, @json.FromJson, @json.ToJson)
+#derive(Eq)
 pub(all) struct Settlement {
   transfers : Array[Transfer]
   remaining : Array[Account]
   paid : Int32
   due : Int32
-  cost : Int32
+  cost : Int64
   reachable : Array[String]
   cut_capacity : Int32
 }
@@ -66,6 +66,8 @@ pub fn Settlement::equal(Self, Self) -> Bool
 pub fn Settlement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Settlement::not_equal(Self, Self) -> Bool
 pub fn Settlement::to_json(Self) -> @json.Json
+pub impl @json.FromJson for Settlement
+pub impl @json.ToJson for Settlement
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Transfer {

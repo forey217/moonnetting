@@ -30,13 +30,14 @@ pub(all) struct Transfer {
 }
 
 ///|
-#derive(FromJson, ToJson, Eq)
+/// The fee total is 64-bit even when each lane is individually 32-bit.
+#derive(Eq)
 pub(all) struct Settlement {
   transfers : Array[Transfer]
   remaining : Array[Account]
   paid : Int32
   due : Int32
-  cost : Int32
+  cost : Int64
   reachable : Array[String]
   cut_capacity : Int32
 }
