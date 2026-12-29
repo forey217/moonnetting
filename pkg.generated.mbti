@@ -8,6 +8,12 @@ import {
 // Values
 pub fn audit(Ledger, Settlement) -> Unit raise InputError
 
+pub fn audit_comparison(Ledger, Array[LimitChange], Comparison) -> Unit raise InputError
+
+pub fn compare_limits(Ledger, Array[LimitChange]) -> Comparison raise InputError
+
+pub fn explain_cut(Ledger, Settlement) -> Cut raise InputError
+
 pub fn run_json(String) -> String
 
 pub fn settle(Ledger) -> Settlement raise InputError
@@ -27,6 +33,33 @@ pub fn Account::equal(Self, Self) -> Bool
 pub fn Account::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Account::not_equal(Self, Self) -> Bool
 pub fn Account::to_json(Self) -> @json.Json
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Capacity {
+  id : String
+  capacity : Int32
+}
+
+#derive(Eq, @json.FromJson)
+pub(all) struct Comparison {
+  changes : Array[LimitChange]
+  before : Settlement
+  after : Settlement
+  before_cut : Cut
+  after_cut : Cut
+  movements : Array[Movement]
+}
+pub fn Comparison::cost_delta(Self) -> Int64
+pub fn Comparison::paid_delta(Self) -> Int32
+pub impl @json.ToJson for Comparison
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Cut {
+  payers : Array[Capacity]
+  lanes : Array[Capacity]
+  receivers : Array[Capacity]
+  total : Int32
+}
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Lane {
@@ -51,6 +84,20 @@ pub fn Ledger::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.Js
 pub fn Ledger::not_equal(Self, Self) -> Bool
 pub fn Ledger::to_json(Self) -> @json.Json
 pub fn Ledger::validate(Self) -> Unit raise InputError
+pub fn Ledger::with_limits(Self, Array[LimitChange]) -> Self raise InputError
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct LimitChange {
+  lane : String
+  limit : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Movement {
+  lane : String
+  before : Int32
+  after : Int32
+}
 
 #derive(Eq)
 pub(all) struct Settlement {

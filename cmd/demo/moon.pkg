@@ -1,0 +1,5 @@
+import {
+  "forey217/moonnetting",
+}
+
+pkgtype(kind: "executable")

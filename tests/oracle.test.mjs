@@ -89,3 +89,62 @@ test('a billion per hop stays an exact JSON integer and can be audited', () => {
    assert.equal(JSON.parse(run_json(raw)).ok,false,token)
  }
 })
+
+function expectedCut(l, p) {
+ const source = new Set(p.reachable)
+ const payers = l.accounts.filter(a=>a.balance<0 && !source.has(a.id))
+   .map(a=>({id:a.id,capacity:-a.balance}))
+ const receivers = l.accounts.filter(a=>a.balance>0 && source.has(a.id))
+   .map(a=>({id:a.id,capacity:a.balance}))
+ const lanes = l.lanes.filter(e=>source.has(e.src) && !source.has(e.dst))
+   .map(e=>({id:e.id,capacity:e.limit}))
+ const total = [...payers,...lanes,...receivers].reduce((sum,c)=>sum+c.capacity,0)
+ assert.equal(total,p.paid)
+ return {payers,lanes,receivers,total}
+}
+
+function compare(input, changes) {
+ const response = call({input,changes})
+ assert.ok(response.ok,JSON.stringify(response))
+ const r = response.result
+ const updated = new Map(changes.map(c=>[c.lane,c.limit]))
+ const revised = {...input,lanes:input.lanes.map(l=>({...l,limit:updated.get(l.id)??l.limit}))}
+ check(input,r.before)
+ check(revised,r.after)
+ assert.ok(call({input,changes,audit:r}).ok)
+ assert.deepEqual(r.before_cut,expectedCut(input,r.before))
+ assert.deepEqual(r.after_cut,expectedCut(revised,r.after))
+ const amount = (settlement,lane)=>settlement.transfers.find(t=>t.lane===lane)?.amount??0
+ assert.deepEqual(r.movements,input.lanes.map(({id})=>({
+  lane:id,before:amount(r.before,id),after:amount(r.after,id)
+ })).filter(m=>m.before!==m.after))
+ assert.equal(r.paid_delta,r.after.paid-r.before.paid)
+ assert.equal(r.cost_delta,r.after.cost-r.before.cost)
+ return r
+}
+
+test('600 proposed changes vs two independent exhaustive searches per network',()=>{
+ for(let i=0;i<600;i++){
+  const x=rand(4),y=rand(4),z=rand(4)
+  const accounts=[-x,0,-y,z,x+y-z].map((balance,j)=>({balance,id:String(j)}))
+  const lanes=Array.from({length:1+rand(7)},(_,j)=>{
+    const a=rand(5)
+    return {id:'lane'+j,src:String(a),dst:String((a+1+rand(4))%5),limit:rand(3),fee:rand(6)}
+  })
+  const changes=lanes.filter(()=>rand(2)).map(l=>({lane:l.id,limit:rand(4)}))
+  compare({accounts,lanes}, changes)
+ }
+})
+test('changes replace absolute limits and all comparison fields are replayable',()=>{
+ const {input,changes}=JSON.parse(readFileSync('examples/expand.json'))
+ const r=compare(input,changes)
+ assert.deepEqual([r.before.paid,r.after.paid,r.paid_delta,r.cost_delta],[5,8,3,6])
+ for(const patch of [{changes:[]},{cost_delta:0},{paid_delta:1},{after:r.before},
+                     {before_cut:r.after_cut},{movements:[]},{unknown:1}]) {
+  assert.equal(call({input,changes,audit:{...r,...patch}}).ok,false)
+ }
+ for(const list of [[...changes,...changes],[{lane:'no',limit:1}],[{...changes[0],limit:1.5}],
+                    [{...changes[0],typo:true}],null]) {
+  assert.equal(call({input,changes:list}).ok,false)
+ }
+})
