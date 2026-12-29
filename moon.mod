@@ -1,12 +1,12 @@
 name = "forey217/moonnetting"
 
-version = "0.1.0"
+version = "0.2.0"
 
 license = "MIT"
 
 repository = "https://github.com/forey217/moonnetting"
 
-description = "Constrained ledger settlement with integer routing fees, cut witnesses and independent audit"
+description = "Minimum-fee settlement with capacity scenarios, cut breakdowns and independent audits"
 
 preferred_target = "js"
 
