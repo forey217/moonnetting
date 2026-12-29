@@ -1,31 +1,36 @@
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Account {
   id : String
   balance : Int32
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Lane {
   id : String
   src : String
   dst : String
   limit : Int32
   fee : Int32
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Ledger {
   accounts : Array[Account]
   lanes : Array[Lane]
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Transfer {
   lane : String
   amount : Int32
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(FromJson, ToJson, Eq)
 pub(all) struct Settlement {
   transfers : Array[Transfer]
   remaining : Array[Account]
@@ -34,7 +39,7 @@ pub(all) struct Settlement {
   cost : Int32
   reachable : Array[String]
   cut_capacity : Int32
-} derive(FromJson, ToJson, Eq)
+}
 
 ///|
 pub extend Account with Eq::{equal, not_equal}

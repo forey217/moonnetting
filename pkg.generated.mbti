@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "forey217/moonnetting"
 
 import {
@@ -18,59 +18,64 @@ pub suberror InputError {
 }
 
 // Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Account {
   id : String
-  balance : Int
-} derive(Eq, ToJson, @json.FromJson)
+  balance : Int32
+}
 pub fn Account::equal(Self, Self) -> Bool
-pub fn Account::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Account::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Account::not_equal(Self, Self) -> Bool
-pub fn Account::to_json(Self) -> Json
+pub fn Account::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Lane {
   id : String
   src : String
   dst : String
-  limit : Int
-  fee : Int
-} derive(Eq, ToJson, @json.FromJson)
+  limit : Int32
+  fee : Int32
+}
 pub fn Lane::equal(Self, Self) -> Bool
-pub fn Lane::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Lane::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Lane::not_equal(Self, Self) -> Bool
-pub fn Lane::to_json(Self) -> Json
+pub fn Lane::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Ledger {
   accounts : Array[Account]
   lanes : Array[Lane]
-} derive(Eq, ToJson, @json.FromJson)
+}
 pub fn Ledger::equal(Self, Self) -> Bool
-pub fn Ledger::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Ledger::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Ledger::not_equal(Self, Self) -> Bool
-pub fn Ledger::to_json(Self) -> Json
+pub fn Ledger::to_json(Self) -> @json.Json
 pub fn Ledger::validate(Self) -> Unit raise InputError
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Settlement {
   transfers : Array[Transfer]
   remaining : Array[Account]
-  paid : Int
-  due : Int
-  cost : Int
+  paid : Int32
+  due : Int32
+  cost : Int32
   reachable : Array[String]
-  cut_capacity : Int
-} derive(Eq, ToJson, @json.FromJson)
+  cut_capacity : Int32
+}
 pub fn Settlement::equal(Self, Self) -> Bool
-pub fn Settlement::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Settlement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Settlement::not_equal(Self, Self) -> Bool
-pub fn Settlement::to_json(Self) -> Json
+pub fn Settlement::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Transfer {
   lane : String
-  amount : Int
-} derive(Eq, ToJson, @json.FromJson)
+  amount : Int32
+}
 pub fn Transfer::equal(Self, Self) -> Bool
-pub fn Transfer::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Transfer::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Transfer::not_equal(Self, Self) -> Bool
-pub fn Transfer::to_json(Self) -> Json
+pub fn Transfer::to_json(Self) -> @json.Json
 
 // Type aliases
 
